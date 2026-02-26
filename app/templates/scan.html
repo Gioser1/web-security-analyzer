@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Escaneo - Web Security Analyzer{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🔍 Analizar Sitio Web</h1>
+    <p>Ingresa la URL de un sitio web para realizar un análisis completo de seguridad.</p>
+    
+    <div id="scanForm">
+        <div style="margin-bottom: 1rem;">
+            <label for="url">URL del sitio web:</label>
+            <input 
+                type="url" 
+                id="url" 
+                placeholder="ejemplo.com o https://ejemplo.com" 
+                required
+            >
+        </div>
+        
+        <button class="btn" onclick="startScan()">Iniciar Análisis</button>
+        
+        <div id="loadingMessage" style="display: none; margin-top: 2rem;">
+            <p>⏳ Analizando sitio web, por favor espera...</p>
+            <div id="progress" style="background: #eee; height: 10px; border-radius: 5px; margin-top: 1rem; overflow: hidden;">
+                <div id="progressBar" style="background: #667eea; height: 100%; width: 0%; animation: pulse 1.5s infinite;"></div>
+            </div>
+        </div>
+        
+        <div id="errorMessage" style="display: none; margin-top: 2rem; padding: 1rem; background: #f8d7da; border-left: 4px solid #dc3545; border-radius: 4px; color: #721c24;"></div>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0%, 100% { opacity: 0.7; }
+        50% { opacity: 1; }
+    }
+</style>
+
+<script>
+async function startScan() {
+    const url = document.getElementById('url').value.trim();
+    const scanForm = document.getElementById('scanForm');
+    const loadingMessage = document.getElementById('loadingMessage');
+    const errorMessage = document.getElementById('errorMessage');
+    
+    // Validar que tenga URL
+    if (!url) {
+        showError('Por favor, ingresa una URL válida');
+        return;
+    }
+    
+    // Mostrar cargando
+    scanForm.style.opacity = '0.5';
+    scanForm.style.pointerEvents = 'none';
+    loadingMessage.style.display = 'block';
+    errorMessage.style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/scan', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ url: url })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Redirigir a resultados
+            window.location.href = `/results/${data.scan_id}`;
+        } else {
+            showError(data.error || 'Error al realizar el escaneo');
+            scanForm.style.opacity = '1';
+            scanForm.style.pointerEvents = 'auto';
+            loadingMessage.style.display = 'none';
+        }
+    } catch (error) {
+        showError('Error de conexión: ' + error.message);
+        scanForm.style.opacity = '1';
+        scanForm.style.pointerEvents = 'auto';
+        loadingMessage.style.display = 'none';
+    }
+}
+
+function showError(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.textContent = '❌ ' + message;
+    errorDiv.style.display = 'block';
+}
+
+// Permitir Enter para enviar el formulario
+document.getElementById('url').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        startScan();
+    }
+});
+</script>
+{% endblock %}

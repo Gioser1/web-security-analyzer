@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>XSS vulnerable - Vulnerable</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; }
+        h1 { color: #333; }
+        .alert { padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+        .vulnerable { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .code { background: #f5f5f5; padding: 1rem; overflow-x: auto; border-radius: 4px; margin: 1rem 0; }
+        .btn { background: #667eea; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; }
+        .search-box { margin: 1rem 0; }
+        input { padding: 0.75rem; width: 100%; border: 1px solid #ddd; border-radius: 4px; }
+        .results { margin-top: 1rem; padding: 1rem; background: #f9f9f9; border-radius: 4px; }
+        .warning { background: #fff3cd; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Demostración: Inyección XSS (Cross-Site Scripting)</h1>
+        
+        <div class="alert vulnerable">
+            <strong>⚠️ Estado Actual: {% if vulnerable %}VULNERABLE{% else %}SEGURO{% endif %}</strong>
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>ADVERTENCIA:</strong> Esta demostración es solo para propósitos educativos. 
+            No ejecutes ataques XSS contra sitios reales sin autorización.
+        </div>
+
+        <h2>¿Qué es XSS?</h2>
+        <p>
+            XSS (Cross-Site Scripting) es una vulnerabilidad que permite a un atacante inyectar 
+            código JavaScript malicioso que se ejecuta en el navegador de otros usuarios.
+        </p>
+
+        <h2>Prueba Aquí</h2>
+        <div class="search-box">
+            <label>Buscador (Vulnerable a XSS):</label>
+            <form method="GET">
+                <input type="text" name="q" placeholder="Intenta: <script>alert('XSS')</script>" value="{{ query }}">
+                <button type="submit" class="btn" style="width: auto; margin-top: 0.5rem;">Buscar</button>
+            </form>
+        </div>
+
+        {% if query %}
+        <div class="results">
+            <h3>Resultados de búsqueda:</h3>
+            {% if vulnerable %}
+                <p>Has buscado: {{ query | safe }}</p>
+                <p style="color: #e74c3c;">⚠️ ¡El texto se mostró sin sanitizar! Si contiene código, se ejecutaría.</p>
+            {% else %}
+                <p>Has buscado: <code>{{ query }}</code></p>
+                <p style="color: #27ae60;">✅ El texto fue sanitizado correctamente.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <h2>Payloads para Probar</h2>
+        <p>Intenta copiar y pegar estos en el buscador:</p>
+        
+        <h4>Payload 1 (Alerta simple)</h4>
+        <div class="code">
+&lt;script&gt;alert('XSS Vulnerability!')&lt;/script&gt;
+        </div>
+
+        <h4>Payload 2 (Evento de imagen)</h4>
+        <div class="code">
+&lt;img src=x onerror=alert('XSS')&gt;
+        </div>
+
+        <h4>Payload 3 (Evento de SVG)</h4>
+        <div class="code">
+&lt;svg onload=alert('XSS')&gt;
+        </div>
+
+        <h2>Cómo Remediar</h2>
+        <p>En Python con Flask:</p>
+        <div class="code">
+from flask import escape
+
+@app.route('/search')
+def search():
+    query = request.args.get('q', '')
+    safe_query = escape(query)  # Sanitizar entrada
+    return render_template('search.html', query=safe_query)
+        </div>
+
+        <p>O usar filtros de Jinja2:</p>
+        <div class="code">
+{{ query | escape }}
+{{ query | safe }}  {# Solo cuando es confiable #}
+        </div>
+
+        <p><a href="/vulnerable" class="btn">← Volver al Laboratorio</a></p>
+    </div>
+</body>
+</html>

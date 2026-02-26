@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados del Escaneo - Web Security Analyzer{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Resultados de Seguridad</h1>
+        <a href="/scan" class="btn">Hacer otro escaneo</a>
+    </div>
+    
+    <p><strong>URL:</strong> <code style="background: #f5f5f5; padding: 0.5rem; border-radius: 4px;">{{ scan.url }}</code></p>
+    <p><strong>Fecha de análisis:</strong> {{ scan.scan_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    <p><strong>Tiempo de escaneo:</strong> {{ scan.scan_time }}s</p>
+</div>
+
+<!-- Score General -->
+<div class="card">
+    <h2>📊 Score de Seguridad General</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 0.5rem;">
+                {% if scan.security_score >= 85 %}
+                    <span class="score-badge score-low" style="font-size: 2rem; padding: 1rem 2rem;">
+                        {{ "%.1f"|format(scan.security_score) }}/100
+                    </span>
+                {% elif scan.security_score >= 70 %}
+                    <span class="score-badge score-medium" style="font-size: 2rem; padding: 1rem 2rem;">
+                        {{ "%.1f"|format(scan.security_score) }}/100
+                    </span>
+                {% elif scan.security_score >= 50 %}
+                    <span class="score-badge score-high" style="font-size: 2rem; padding: 1rem 2rem;">
+                        {{ "%.1f"|format(scan.security_score) }}/100
+                    </span>
+                {% else %}
+                    <span class="score-badge score-critical" style="font-size: 2rem; padding: 1rem 2rem;">
+                        {{ "%.1f"|format(scan.security_score) }}/100
+                    </span>
+                {% endif %}
+            </div>
+            <p>Nivel de Riesgo: <strong>{{ scan.risk_level }}</strong></p>
+        </div>
+        
+        <div>
+            <h3>Evaluaciones</h3>
+            <div style="margin: 1rem 0;">
+                <p><strong>Headers de Seguridad:</strong> {{ scan.headers_analysis.score|default(0)|int }}/100</p>
+                <div style="background: #eee; height: 10px; border-radius: 5px; overflow: hidden;">
+                    <div style="background: #667eea; height: 100%" 
+                         id="headers-progress"></div>
+                </div>
+            </div>
+            
+            <div style="margin: 1rem 0;">
+                <p><strong>SSL/TLS:</strong> {{ scan.ssl_analysis.score|default(0)|int }}/100</p>
+                <div style="background: #eee; height: 10px; border-radius: 5px; overflow: hidden;">
+                    <div style="background: #667eea; height: 100%" 
+                         id="ssl-progress"></div>
+                </div>
+            </div>
+            <script>
+                document.getElementById('headers-progress').style.width = '{{ scan.headers_analysis.score|default(0)|int }}%';
+                document.getElementById('ssl-progress').style.width = '{{ scan.ssl_analysis.score|default(0)|int }}%';
+            </script>
+        </div>
+    </div>
+</div>
+
+<!-- Análisis de Headers -->
+<div class="card">
+    <h2>🔐 Análisis de Headers de Seguridad</h2>
+    
+    <div style="margin-bottom: 2rem;">
+        <h3>Headers Implementados ✓</h3>
+        {% if scan.headers_analysis.headers_found %}
+            {% for header, info in scan.headers_analysis.headers_found.items() %}
+            <div style="padding: 1rem; background: #f0f9ff; border-left: 4px solid #0066cc; margin-bottom: 0.5rem; border-radius: 4px;">
+                <p><strong>{{ header }}</strong></p>
+                <p style="color: #666; font-size: 0.9rem;">{{ info.description }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #999;">No hay headers de seguridad detectados.</p>
+        {% endif %}
+    </div>
+    
+    <div>
+        <h3>Headers Faltantes ✗</h3>
+        {% if scan.headers_analysis.headers_missing %}
+            {% for header, info in scan.headers_analysis.headers_missing.items() %}
+            <div class="vulnerability {% if info.importance == 'CRITICAL' or info.importance == 'HIGH' %}critical{% endif %}">
+                <strong>{{ header }}</strong> - <span style="color: #dc3545;">{{ info.importance }}</span>
+                <p style="margin-top: 0.5rem;">{{ info.description }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #27ae60;">✓ Todos los headers importantes están implementados.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Análisis SSL/TLS -->
+<div class="card">
+    <h2>🛡️ Análisis SSL/TLS</h2>
+    
+    {% if scan.ssl_analysis.error %}
+        <p style="color: #e74c3c;">Error: {{ scan.ssl_analysis.error }}</p>
+    {% else %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <h3>Información del Certificado</h3>
+                {% if scan.ssl_analysis.cert_details %}
+                    <p><strong>Común (CN):</strong> {{ scan.ssl_analysis.cert_details.common_name|default('N/A') }}</p>
+                    <p><strong>Organización:</strong> {{ scan.ssl_analysis.cert_details.organization|default('N/A') }}</p>
+                    <p><strong>Emisor:</strong> {{ scan.ssl_analysis.cert_details.issuer|default('N/A') }}</p>
+                    <p><strong>Válido desde:</strong> {{ scan.ssl_analysis.cert_details.valid_from|default('N/A') }}</p>
+                    <p><strong>Válido hasta:</strong> {{ scan.ssl_analysis.cert_details.valid_until|default('N/A') }}</p>
+                    {% if scan.ssl_analysis.cert_details.expires_in_days %}
+                        <p><strong>Vence en:</strong> <span style="background: #f39c12; color: white; padding: 0.2rem 0.5rem; border-radius: 3px;">{{ scan.ssl_analysis.cert_details.expires_in_days }} días</span></p>
+                    {% endif %}
+                {% endif %}
+            </div>
+            
+            <div>
+                <h3>Calificación</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ scan.ssl_analysis.grade|default('N/A') }}</p>
+                <p style="font-size: 0.9rem; color: #666;">Basado en validez del certificado, protocolo y configuración.</p>
+                
+                {% if scan.ssl_analysis.vulnerabilities %}
+                    <h4>Problemas Detectados</h4>
+                    {% for vuln in scan.ssl_analysis.vulnerabilities %}
+                    <div class="vulnerability critical" style="margin-top: 1rem;">
+                        <strong>{{ vuln.type }}</strong> - <span style="color: #dc3545;">{{ vuln.severity }}</span>
+                        <p>{{ vuln.description }}</p>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Tecnologías Detectadas -->
+<div class="card">
+    <h2>🔍 Tecnologías Detectadas</h2>
+    
+    {% if scan.technologies.technologies %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            {% for tech in scan.technologies.technologies %}
+            <div style="padding: 1rem; background: #f5f5f5; border-radius: 4px; border-left: 4px solid #667eea;">
+                <p><strong>{{ tech.name }}</strong></p>
+                <p style="font-size: 0.9rem; color: #666;">{{ tech.type }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No se detectaron tecnologías específicas.</p>
+    {% endif %}
+</div>
+
+<!-- Vulnerabilidades -->
+<div class="card">
+    <h2>⚠️ Vulnerabilidades Detectadas</h2>
+    
+    {% if scan.vulnerabilities %}
+        {% for vuln in scan.vulnerabilities %}
+        <div class="vulnerability {% if vuln.severity == 'CRITICAL' or vuln.severity == 'HIGH' %}critical{% endif %}">
+            <strong>{{ vuln.type }}</strong> - <span style="color: #dc3545;">{{ vuln.severity }}</span>
+            <p>{{ vuln.description }}</p>
+            {% if vuln.header %}
+                <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;"><code>{{ vuln.header }}</code></p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: #27ae60;">✓ No se detectaron vulnerabilidades críticas.</p>
+    {% endif %}
+</div>
+
+<!-- Recomendaciones -->
+<div class="card">
+    <h2>💡 Recomendaciones</h2>
+    
+    {% if scan.recommendations %}
+        <ol style="padding-left: 2rem;">
+            {% for rec in scan.recommendations[:10] %}
+            <li style="margin-bottom: 1rem;">
+                <strong>{{ rec.category }}</strong> [{{ rec.priority }}]
+                <p style="margin-top: 0.5rem;">{{ rec.action }}</p>
+                {% if rec.description %}
+                    <p style="color: #666; font-size: 0.9rem;">{{ rec.description }}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+        
+        {% if scan.recommendations|length > 10 %}
+        <p style="color: #666; font-style: italic;">... y {{ scan.recommendations|length - 10 }} más recomendaciones</p>
+        {% endif %}
+    {% else %}
+        <p style="color: #27ae60;">✓ No hay recomendaciones inmediatas.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

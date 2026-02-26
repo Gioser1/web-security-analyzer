@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Headers Faltantes - Vulnerable</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; }
+        h1 { color: #333; }
+        .alert { padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+        .vulnerable { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .code { background: #f5f5f5; padding: 1rem; overflow-x: auto; border-radius: 4px; margin: 1rem 0; }
+        .btn { background: #667eea; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Demostración: Headers de Seguridad Faltantes</h1>
+        
+        <div class="alert vulnerable">
+            <strong>⚠️ Estado Actual: VULNERABLE</strong>
+            {% if vulnerable %}
+                Esta página NO tiene headers de seguridad implementados.
+            {% else %}
+                Esta página TIENE headers de seguridad implementados. (Modo Seguro)
+            {% endif %}
+        </div>
+
+        <h2>¿Qué está sucediendo?</h2>
+        <p>
+            Esta página demuestra cómo un sitio web se ve cuando NO implementa los headers HTTP 
+            de seguridad recomendados. Estos headers son críticos para proteger contra:
+        </p>
+        
+        <ul>
+            <li><strong>Clickjacking:</strong> X-Frame-Options faltante</li>
+            <li><strong>MIME Sniffing:</strong> X-Content-Type-Options faltante</li>
+            <li><strong>Ataques XSS:</strong> Content-Security-Policy faltante</li>
+            <li><strong>Información de servidor:</strong> Server header expuesto</li>
+        </ul>
+
+        <h2>Headers Faltantes</h2>
+        <div class="code">
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'
+X-XSS-Protection: 1; mode=block
+Referrer-Policy: strict-origin-when-cross-origin
+        </div>
+
+        <h2>¿Cómo Verificar?</h2>
+        <ol>
+            <li>Abre <strong>DevTools</strong> (F12)</li>
+            <li>Ve a la pestaña <strong>Network</strong></li>
+            <li>Recarga la página (F5)</li>
+            <li>Haz clic en la solicitud principal</li>
+            <li>Verás los headers en la sección <strong>Response Headers</strong></li>
+        </ol>
+
+        <h2>Cómo Remediar</h2>
+        <p>En Flask/Python:</p>
+        <div class="code">
+@app.after_request
+def set_security_headers(response):
+    response.headers['Strict-Transport-Security'] = 'max-age=31536000'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Content-Security-Policy'] = "default-src 'self'"
+    return response
+        </div>
+
+        <p><a href="/vulnerable" class="btn">← Volver al Laboratorio</a></p>
+    </div>
+</body>
+</html>

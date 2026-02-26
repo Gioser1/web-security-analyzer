@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Información Expuesta - Vulnerable</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; }
+        h1 { color: #333; }
+        .alert { padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+        .vulnerable { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .code { background: #f5f5f5; padding: 1rem; overflow-x: auto; border-radius: 4px; margin: 1rem 0; }
+        .btn { background: #667eea; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; }
+        .secret { background: #fff3cd; padding: 1rem; border-radius: 4px; margin: 1rem 0; border-left: 4px solid #ffc107; }
+        .warning { background: #fff3cd; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Exposición de Información Sensible</h1>
+        
+        {% if vulnerable %}
+        <div class="alert vulnerable">
+            <strong>⚠️ Estado Actual: VULNERABLE - INFORMACIÓN SENSIBLE EXPUESTA</strong>
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>CRÍTICO:</strong> La siguiente información está siendo expuesta públicamente. 
+            ID Esto incluye secrets, credenciales y configuración interna.
+        </div>
+
+        <h2>📌 Secretos Expuestos</h2>
+
+        {% if sensitive_info %}
+            <h3>API Keys</h3>
+            <div class="secret">
+                {% for key in sensitive_info.api_keys %}
+                    <code style="background: #f5f5f5; padding: 0.25rem 0.5rem; border-radius: 3px;">{{ key }}</code><br>
+                {% endfor %}
+            </div>
+
+            <h3>Configuración de Base de Datos</h3>
+            <div class="secret">
+                <p><strong>Host:</strong> <code>{{ sensitive_info.database_config.host }}</code></p>
+                <p><strong>Usuario:</strong> <code>{{ sensitive_info.database_config.user }}</code></p>
+                <p><strong>Password:</strong> <code>{{ sensitive_info.database_config.password }}</code></p>
+            </div>
+
+            <h3>IPs Internas</h3>
+            <div class="secret">
+                {% for ip in sensitive_info.internal_ips %}
+                    <code style="background: #f5f5f5; padding: 0.25rem 0.5rem; border-radius: 3px;">{{ ip }}</code><br>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h2>⚠️ Impacto</h2>
+        <ul>
+            <li>Acceso no autorizado a sistemas internos</li>
+            <li>Robo de credenciales y datos sensibles</li>
+            <li>Ataques dirigidos a infraestructura</li>
+            <li>Cumplimiento legal comprometido (GDPR, etc.)</li>
+        </ul>
+
+        <h2>Cómo Remediar</h2>
+        <ol>
+            <li><strong>NUNCA</strong> expongas mediante HTML directo</li>
+            <li>Usa variables de entorno para secrets</li>
+            <li>Storage seguro en vault (HashiCorp Vault, AWS Secrets Manager)</li>
+            <li>Control de acceso role-based</li>
+            <li>Auditoría de qué se expone en logs</li>
+        </ol>
+
+        <p><strong>Ejemplo Seguro:</strong></p>
+        <div class="code">
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DB_PASSWORD = os.getenv('DATABASE_PASSWORD')
+API_KEY = os.getenv('API_KEY')
+
+# NUNCA hardcodear ni exponer en HTML
+        </div>
+
+        {% else %}
+        <div class="alert" style="background: #d4edda; border-color: #c3e6cb; color: #155724;">
+            <strong>✅ Estado Actual: SEGURO - Información sensible protegida</strong>
+        </div>
+        <p>La información sensible está siendo protegida correctamente.</p>
+        {% endif %}
+
+        <p><a href="/vulnerable" class="btn">← Volver al Laboratorio</a></p>
+    </div>
+</body>
+</html>

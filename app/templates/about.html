@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Acerca de - Web Security Analyzer{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Acerca de Web Security Analyzer</h1>
+    
+    <p>Web Security Analyzer es una herramienta profesional diseñada para analizar y evaluar la seguridad de sitios web. Proporciona análisis detallados de múltiples aspectos de la seguridad web.</p>
+    
+    <h2 style="margin-top: 2rem;">Características Principales</h2>
+    
+    <h3>1. Análisis de Headers de Seguridad HTTP</h3>
+    <p>La herramienta verifica la implementación de headers de seguridad críticos como:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li><strong>Strict-Transport-Security:</strong> Fuerza el uso de HTTPS</li>
+        <li><strong>X-Content-Type-Options:</strong> Previene MIME sniffing attacks</li>
+        <li><strong>X-Frame-Options:</strong> Previene clickjacking attacks</li>
+        <li><strong>Content-Security-Policy:</strong> Controla recursos que puede cargar la página</li>
+        <li><strong>X-XSS-Protection:</strong> Protección contra XSS attacks</li>
+        <li><strong>Referrer-Policy:</strong> Controla información de referrer</li>
+    </ul>
+    
+    <h3>2. Análisis de Certificados SSL/TLS</h3>
+    <p>Valida la configuración HTTPS de tu sitio:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>Información del certificado digital</li>
+        <li>Validez y fecha de expiración</li>
+        <li>Cadena de certificación</li>
+        <li>Identificación de certificados próximos a expirar</li>
+    </ul>
+    
+    <h3>3. Detección de Tecnologías</h3>
+    <p>Identifica automáticamente:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>Servidores web (Apache, Nginx, IIS, etc.)</li>
+        <li>Frameworks y librerías JavaScript</li>
+        <li>CMS populares (WordPress, Joomla, Drupal, etc.)</li>
+        <li>Versiones de componentes</li>
+    </ul>
+    
+    <h3>4. Identificación de Vulnerabilidades</h3>
+    <p>Detecta problemas comunes de seguridad como:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>Headers que revelan información sensible</li>
+        <li>Certificados expirados o próximos a vencer</li>
+        <li>Configuración insegura</li>
+        <li>Mejoras recomendadas de OWASP</li>
+    </ul>
+    
+    <h3>5. Sistema de Scoring</h3>
+    <p>Cada análisis genera:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>Score general de 0 a 100</li>
+        <li>Clasificación de riesgo (Bajo, Medio, Alto, Crítico)</li>
+        <li>Desglose por categoría</li>
+        <li>Recomendaciones priorizadas</li>
+    </ul>
+    
+    <h2 style="margin-top: 2rem;">Tecnologías Utilizadas</h2>
+    <p>La aplicación está construida con:</p>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li><strong>Backend:</strong> Flask (Python)</li>
+        <li><strong>Base de datos:</strong> SQLite/PostgreSQL</li>
+        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript moderno</li>
+        <li><strong>Librerías de análisis:</strong> requests, beautifulsoup4, cryptography</li>
+    </ul>
+    
+    <h2 style="margin-top: 2rem;">Privacidad</h2>
+    <p>Los datos de tus escaneos se almacenan localmente en tu base de datos. No se transmiten datos personales a servidores externos (excepto por conexiones directas al sitio que estás analizando).</p>
+    
+    <h2 style="margin-top: 2rem;">Limitaciones</h2>
+    <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>Esta herramienta proporciona un análisis básico. Para auditorías de seguridad completas, consulta con expertos.</li>
+        <li>Requiere acceso de red al sitio web que se analiza.</li>
+        <li>Algunos análisis pueden requerir tiempo según la velocidad de conexión.</li>
+    </ul>
+    
+    <h2 style="margin-top: 2rem;">Contacto y Contribuciones</h2>
+    <p>Para reportes de bugs o sugerencias de mejoras, consulta la documentación del proyecto.</p>
+</div>
+{% endblock %}

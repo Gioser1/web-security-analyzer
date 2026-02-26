@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Web Security Analyzer - Inicio{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Bienvenido al Web Security Analyzer</h1>
+    <p>Una herramienta profesional para analizar la seguridad de tu sitio web. Detecta vulnerabilidades, verifica headers de seguridad, analiza certificados SSL/TLS y más.</p>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/scan" class="btn" style="display: inline-block; text-decoration: none; padding: 1rem 2rem; font-size: 1.1rem;">
+            Iniciar Escaneo Ahora →
+        </a>
+    </div>
+</div>
+
+<h2>Características</h2>
+<div class="grid">
+    <div class="card">
+        <h3>🔐 Análisis de Headers</h3>
+        <p>Verifica que tu sitio implemente todos los headers de seguridad recomendados.</p>
+    </div>
+    
+    <div class="card">
+        <h3>🛡️ Análisis SSL/TLS</h3>
+        <p>Valida certificados, protocolos y configuración de seguridad HTTPS.</p>
+    </div>
+    
+    <div class="card">
+        <h3>🔍 Detección de Tecnologías</h3>
+        <p>Identifica frameworks, librerías y tecnologías usadas en el sitio.</p>
+    </div>
+    
+    <div class="card">
+        <h3>⚠️ Identificación de Vulnerabilidades</h3>
+        <p>Detecta problemas comunes de seguridad y mejores prácticas.</p>
+    </div>
+    
+    <div class="card">
+        <h3>📊 Reportes Detallados</h3>
+        <p>Obtén reportes completos con recomendaciones específicas.</p>
+    </div>
+    
+    <div class="card">
+        <h3>📈 Historial de Escaneos</h3>
+        <p>Mantén un registro de todos tus análisis para seguimiento.</p>
+    </div>
+</div>
+
+{% if recent_scans %}
+<h2>Escaneos Recientes</h2>
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #ddd;">
+                <th style="padding: 1rem; text-align: left;">URL</th>
+                <th style="padding: 1rem; text-align: left;">Score</th>
+                <th style="padding: 1rem; text-align: left;">Riesgo</th>
+                <th style="padding: 1rem; text-align: left;">Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in recent_scans %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 1rem;"><a href="/results/{{ scan.id }}" style="color: #667eea; text-decoration: none;">{{ scan.url[:40] }}...</a></td>
+                <td style="padding: 1rem;">
+                    {% if scan.security_score >= 85 %}
+                        <span class="score-badge score-low">{{ scan.security_score }}/100</span>
+                    {% elif scan.security_score >= 70 %}
+                        <span class="score-badge score-medium">{{ scan.security_score }}/100</span>
+                    {% elif scan.security_score >= 50 %}
+                        <span class="score-badge score-high">{{ scan.security_score }}/100</span>
+                    {% else %}
+                        <span class="score-badge score-critical">{{ scan.security_score }}/100</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem;">{{ scan.risk_level }}</td>
+                <td style="padding: 1rem;">{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

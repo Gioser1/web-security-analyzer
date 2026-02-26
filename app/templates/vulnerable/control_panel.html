@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Control - Laboratorio de Seguridad{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>⚙️ Panel de Control del Laboratorio</h1>
+    <p>Activa o desactiva vulnerabilidades para simular diferentes escenarios de seguridad.</p>
+</div>
+
+<div class="card">
+    <h2>Estado de Vulnerabilidades</h2>
+    
+    <div id="vulnerabilities-list" style="display: grid; gap: 1.5rem;">
+        <!-- Se cargarán dinámicamente -->
+    </div>
+</div>
+
+<div class="card">
+    <h2>📊 Recomendaciones</h2>
+    <ul style="padding-left: 2rem;">
+        <li><strong>Prueba 1:</strong> Escanea con todas las vulnerabilidades activas, luego desactívalas una por una y vuelve a escanear para ver cómo mejora el score.</li>
+        <li><strong>Prueba 2:</strong> Verifica manualmente con DevTools (F12) los cambios en headers cuando activas/desactivas.</li>
+        <li><strong>Prueba 3:</strong> Intenta inyectar payloads en las URLs vulnerables para ver cómo el sitio responde.</li>
+        <li><strong>Prueba 4:</strong> Documenta los cambios para tu portafolio mostrando antes y después.</li>
+    </ul>
+</div>
+
+<style>
+    .vuln-card {
+        padding: 1.5rem;
+        background: #f9f9f9;
+        border-left: 4px solid #ddd;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .vuln-card.vulnerable {
+        border-left-color: #e74c3c;
+        background: #ffe5e5;
+    }
+    
+    .vuln-card.secure {
+        border-left-color: #27ae60;
+        background: #e5ffe5;
+    }
+    
+    .toggle-switch {
+        width: 60px;
+        height: 30px;
+        background: #ccc;
+        border-radius: 15px;
+        cursor: pointer;
+        border: none;
+        transition: background 0.3s;
+        position: relative;
+    }
+    
+    .toggle-switch.active {
+        background: #e74c3c;
+    }
+    
+    .toggle-switch.inactive {
+        background: #27ae60;
+    }
+    
+    .toggle-switch::after {
+        content: '';
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        background: white;
+        border-radius: 50%;
+        top: 2px;
+        left: 2px;
+        transition: left 0.3s;
+    }
+    
+    .toggle-switch.active::after {
+        left: 32px;
+    }
+    
+    .vuln-info h3 {
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .vuln-info p {
+        margin: 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+</style>
+
+<script>
+const vulnerabilities = {
+    'missing_headers': {
+        name: 'Headers de Seguridad Faltantes',
+        description: 'Demuestra la falta de headers HTTP de seguridad críticos',
+        url: '/vulnerable/missing-headers'
+    },
+    'xss_vulnerable': {
+        name: 'Inyección XSS',
+        description: 'Vulnerabilidad a Cross-Site Scripting',
+        url: '/vulnerable/xss-vulnerable'
+    },
+    'csrf_vulnerable': {
+        name: 'Falsificación de Solicitud (CSRF)',
+        description: 'Ausencia de protección CSRF',
+        url: '/vulnerable/weak-password'
+    },
+    'sql_injection': {
+        name: 'Inyección SQL',
+        description: 'Manipulación de consultas a base de datos',
+        url: '/vulnerable/user-profile'
+    },
+    'exposed_info': {
+        name: 'Exposición de Información Sensible',
+        description: 'API keys, credenciales, IPs internas expuestas',
+        url: '/vulnerable/exposed-info'
+    },
+    'weak_ssl': {
+        name: 'SSL/TLS Débil',
+        description: 'Configuración insegura de certificados',
+        url: '/vulnerable/weak-password'
+    }
+};
+
+function initializePanel() {
+    const container = document.getElementById('vulnerabilities-list');
+    
+    // Obtener estado actual
+    fetch('/vulnerable/control-panel')
+        .then(r => r.text())
+        .then(html => {
+            // Renderizar vulnerabilidades
+            for (const [key, vuln] of Object.entries(vulnerabilities)) {
+                const card = document.createElement('div');
+                card.className = 'vuln-card vulnerable';
+                card.id = `vuln-${key}`;
+                
+                card.innerHTML = `
+                    <div class="vuln-info">
+                        <h3>${vuln.name}</h3>
+                        <p>${vuln.description}</p>
+                        <a href="${vuln.url}" style="color: #667eea; text-decoration: none; font-size: 0.85rem;">Ver demostración →</a>
+                    </div>
+                    <button class="toggle-switch active" onclick="toggleVulnerability('${key}', this)"></button>
+                `;
+                
+                container.appendChild(card);
+            }
+        });
+}
+
+async function toggleVulnerability(vulnName, button) {
+    try {
+        const response = await fetch('/vulnerable/api/toggle-vulnerability', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vulnerability: vulnName })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            const card = document.getElementById(`vuln-${vulnName}`);
+            
+            if (data.enabled) {
+                button.classList.add('active');
+                button.classList.remove('inactive');
+                card.classList.add('vulnerable');
+                card.classList.remove('secure');
+                // Cambiar estado text
+                const statusText = card.querySelector('p');
+                statusText.textContent = '❌ VULNERABLE - ' + vulnerabilities[vulnName].description;
+            } else {
+                button.classList.remove('active');
+                button.classList.add('inactive');
+                card.classList.remove('vulnerable');
+                card.classList.add('secure');
+                const statusText = card.querySelector('p');
+                statusText.textContent = '✅ SEGURO - ' + vulnerabilities[vulnName].description;
+            }
+            
+            alert(`${vulnerabilities[vulnName].name}: ${data.enabled ? 'Activado' : 'Desactivado'}`);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al cambiar el estado de la vulnerabilidad');
+    }
+}
+
+// Inicializar cuando cargue la página
+document.addEventListener('DOMContentLoaded', initializePanel);
+</script>
+
+{% endblock %}

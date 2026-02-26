@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Historial - Web Security Analyzer{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>📋 Historial de Escaneos</h1>
+    
+    <div style="margin-bottom: 2rem;">
+        <label for="riskFilter">Filtrar por riesgo:</label>
+        <select id="riskFilter" onchange="filterByRisk()">
+            <option value="">Todos</option>
+            <option value="LOW">Bajo</option>
+            <option value="MEDIUM">Medio</option>
+            <option value="HIGH">Alto</option>
+            <option value="CRITICAL">Crítico</option>
+        </select>
+    </div>
+    
+    {% if scans.items %}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                <th style="padding: 1rem; text-align: left;">URL</th>
+                <th style="padding: 1rem; text-align: center;">Score</th>
+                <th style="padding: 1rem; text-align: center;">Riesgo</th>
+                <th style="padding: 1rem; text-align: center;">Fecha</th>
+                <th style="padding: 1rem; text-align: center;">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in scans.items %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 1rem;">
+                    <a href="/results/{{ scan.id }}" style="color: #667eea; text-decoration: none;">
+                        {{ scan.url[:45] }}{% if scan.url|length > 45 %}...{% endif %}
+                    </a>
+                </td>
+                <td style="padding: 1rem; text-align: center;">
+                    {% if scan.security_score >= 85 %}
+                        <span class="score-badge score-low">{{ "%.1f"|format(scan.security_score) }}</span>
+                    {% elif scan.security_score >= 70 %}
+                        <span class="score-badge score-medium">{{ "%.1f"|format(scan.security_score) }}</span>
+                    {% elif scan.security_score >= 50 %}
+                        <span class="score-badge score-high">{{ "%.1f"|format(scan.security_score) }}</span>
+                    {% else %}
+                        <span class="score-badge score-critical">{{ "%.1f"|format(scan.security_score) }}</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem; text-align: center;">
+                    {% if scan.risk_level == 'LOW' %}
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.9rem; background: #d4edda; color: #155724;">{{ scan.risk_level }}</span>
+                    {% elif scan.risk_level == 'MEDIUM' %}
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.9rem; background: #fff3cd; color: #856404;">{{ scan.risk_level }}</span>
+                    {% elif scan.risk_level == 'HIGH' %}
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.9rem; background: #ffe5cc; color: #cc5200;">{{ scan.risk_level }}</span>
+                    {% else %}
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.9rem; background: #f8d7da; color: #721c24;">{{ scan.risk_level }}</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem; text-align: center; font-size: 0.9rem; color: #666;">
+                    {{ scan.scan_date.strftime('%Y-%m-%d<br>%H:%M')|safe }}
+                </td>
+                <td style="padding: 1rem; text-align: center;">
+                    <a href="/results/{{ scan.id }}" style="color: #667eea; text-decoration: none;">Ver →</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Paginación -->
+    {% if scans.pages > 1 %}
+    <div style="margin-top: 2rem; text-align: center;">
+        {% if scans.has_prev %}
+        <a href="/history?page={{ scans.prev_num }}" class="btn" style="display: inline-block; margin: 0 0.5rem;">← Anterior</a>
+        {% endif %}
+        
+        <span style="margin: 0 1rem;">Página {{ scans.page }} de {{ scans.pages }}</span>
+        
+        {% if scans.has_next %}
+        <a href="/history?page={{ scans.next_num }}" class="btn" style="display: inline-block; margin: 0 0.5rem;">Siguiente →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div style="padding: 2rem; text-align: center; color: #999;">
+        <p>No hay escaneos en el historial.</p>
+        <a href="/scan" class="btn" style="display: inline-block; margin-top: 1rem;">Comenzar un nuevo escaneo</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function filterByRisk() {
+    const risk = document.getElementById('riskFilter').value;
+    const url = '/history' + (risk ? '?risk_level=' + encodeURIComponent(risk) : '');
+    window.location.href = url;
+}
+</script>
+{% endblock %}
