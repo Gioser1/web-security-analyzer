@@ -6,10 +6,13 @@ Herramienta para análisis de seguridad web
 
 from app import create_app, db
 import os
-from dotenv import load_dotenv
 
-# Cargar variables de entorno
-load_dotenv()
+# Cargar variables de entorno (solo si existe .env)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # Crear aplicación
 app = create_app(os.getenv('FLASK_ENV', 'development'))
